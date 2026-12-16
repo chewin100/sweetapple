@@ -35,7 +35,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':
 let D;try{D=await(await fetch('data/content.json')).json()}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="padding:80px 16px">資料載入失敗，請用網址（http）開啟，不要直接雙擊檔案。</p>');throw e}
 const K='sweetapple-v1';let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=S||{z:{},k:{d:'',n:3}};const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const Z=id=>S.z[id]=Object.assign({c:[],n:0,r:0,own:[],eq:[],q:[],p:[],b:[],st:0,t:0},S.z[id]);let Q=null,props=()=>{},tt=null,wf=null,wk=-1,hk=1;
+const Z=id=>S.z[id]=Object.assign({c:[],n:0,r:0,own:[],eq:[],q:[],p:[],b:[],st:0,t:0},S.z[id]);let Q=null,props=()=>{},wear=()=>{},tt=null,wf=null,wk=-1,hk=1;
 const keys=()=>{const d=new Date().toLocaleDateString('sv',{timeZone:'Asia/Taipei'});if(S.k.d!==d)S.k={d,n:3};return S.k};
 const bal=id=>{const z=Z(id);return 2*z.n+z.r+3*z.q.length+10*(z.b.length+z.st)-5*z.t-z.own.reduce((a,i)=>a+D.zones[id].shop[i][2],0)};
 const P=[{id:'c',name:D.center.name,p:[0,0,0],r:2,col:0xf4a261},{id:'g6',name:D.zones.g6.name,p:[-8,1.5,-3],r:1.6,col:0x7cb9f2},{id:'g4',name:D.zones.g4.name,p:[8,-1,-3],r:1.6,col:0x7fd8c0}];
@@ -48,8 +48,8 @@ const fly=(to,cp,d=300)=>{if(!R)return;warp(d);tw={d,t:performance.now(),f:ctl.t
 function view(id){const k=keys();
 if(id==='c')return`<h2>🐶 ${esc(D.center.name)}</h2><div id="msg" role="status"></div><p>${esc(D.center.role)}｜麻糬：${esc(D.center.hello)}</p><p>🔑 今日鑰匙：${k.n}／3</p>`+['g6','g4'].map(z=>{const d=D.zones[z],n=d.lessons.reduce((a,L)=>a+L.cards.length,0);return`<p>${d.mascot}　${d.name}：星點 <b>${bal(z)}</b>，已收集 ${Z(z).c.length}／${n} 張</p><p><button data-p="${z}">前往${d.name}</button></p>`}).join('')+fin();
 const d=D.zones[id],z=Z(id);
-let h=`<h2>${d.mascot}　${d.name}</h2><p>${esc(d.intro)}</p><p>🔑 今日鑰匙：${k.n}／3　⭐ ${d.mn}的星點：<b>${bal(id)}</b></p><div id="msg" role="status"></div>`;
-d.lessons.forEach((L,li)=>{h+=`<h3>${L.t}　<button data-d="${id},${li}">開寶箱（用 1 把鑰匙）</button> <button data-qs="${id},${li}">鑑定 ${z.p.includes(li)?'✅':'3 題'}</button></h3><div class="g">`+L.cards.map((c,i)=>z.c.includes(li+'-'+i)?`<div class="cd"><b>${esc(c[0])}</b><br>${esc(c[1])}</div>`:`<div class="cd no">？ 未收集</div>`).join('')+'</div>'});
+let h=`<h2>${d.mascot}　${d.name}</h2><p>${esc(d.intro)}</p><p>🔑 今日鑰匙：${k.n}／3　⭐ ${d.mn}的星點：<b>${bal(id)}</b></p><p>${d.mn}目前穿著：${z.eq.map(i=>esc(d.shop[i][0])).join('、')||'還沒有'}</p><div id="msg" role="status"></div>`;
+d.lessons.forEach((L,li)=>{h+=`<h3>${L.t}　<button data-d="${id},${li}">開寶箱（用 1 把鑰匙）</button> <button data-qs="${id},${li}">鑑定 ${z.p.includes(li)?'✅':'5 題'}</button></h3><div class="g">`+L.cards.map((c,i)=>z.c.includes(li+'-'+i)?`<div class="cd"><b>${esc(c[0])}</b><br>${esc(c[1])}</div>`:`<div class="cd no">？ 未收集</div>`).join('')+'</div>'});
 h+=`<h3>👥 居民（自編對話）</h3>`+d.res.map((r,i)=>`<p><b>${esc(r.n)}</b>：${esc(r.l)} <button data-r="${id},${i}">${r.t?'5 星點換一張新卡':'聊聊天'}</button></p>`).join('');
 h+=`<h3>🎁 ${d.mn}的禮物店</h3>`+d.shop.map((s,i)=>{const o=z.own.includes(i),e=z.eq.includes(i);return`<p>${esc(s[0])}（${s[1]}） ${o&&s[1]==='小物'?'✅ 已擺放在星球上':o?`<button data-e="${id},${i}">${e?'脫下':'穿上'}</button>`:`<button data-b="${id},${i}">${s[2]} 星點換</button>`}</p>`}).join('');
 return h}
@@ -58,16 +58,16 @@ function openP(o,ms){show(o.id);if(o.id==='c')fly([0,0,0],[0,5,12],ms);else fly(
 function tour(){clearInterval(tt);let i=0;const go=()=>{if(i>=P.length){clearInterval(tt);$('#panel').classList.remove('on');fly([0,0,0],[0,9*hk,18*hk],1200);return}openP(P[i++],1200)};go();tt=setInterval(go,5000)}
 function list(){$('#panel').innerHTML='<button id="x">關閉</button><h2>地點清單</h2>'+P.map(o=>`<p><button data-p="${o.id}">${esc(o.name)}</button></p>`).join('');$('#panel').classList.add('on')}
 function fin(){const ok=['g6','g4'].filter(z=>Z(z).st);return S.fin?`<p>🏆 最終挑戰已通過！</p><p><button data-cert="1">領取證書</button></p>`:ok.length?`<p><button data-fin="1">⚔️ 最終挑戰（5 題答對 4 題）</button></p>`:`<p>🔒 最終挑戰：先在任一區 6 課鑑定都過關、拿到島章，就能解鎖。</p>`}
-const mixq=x=>{const o=x[1].map((t,j)=>[t,j===x[2]]).sort(()=>Math.random()-.5);return{q:x[0],o:o.map(e=>e[0]),a:o.findIndex(e=>e[1])}};
+const mixq=(x,i)=>{const o=x[1].map((t,j)=>[t,j===x[2]]).sort(()=>Math.random()-.5);return{id:i,q:x[0],o:o.map(e=>e[0]),a:o.findIndex(e=>e[1])}};
 function qshow(){const q=Q.qs[Q.i],t=Q.fin?'最終挑戰':D.zones[Q.id].lessons[Q.li].t+' 鑑定';$('#panel').innerHTML=`<button id="x">關閉</button><h2>${t}</h2><div id="msg" role="status">${Q.m||''}</div><p>第 ${Q.i+1}／${Q.qs.length} 題</p><p><b>${esc(q.q)}</b></p>`+q.o.map((u,j)=>`<p><button data-a="${j}">${esc(u)}</button></p>`).join('')}
-function qstart(id,li){Q={id,li,i:0,ok:0,m:'',qs:D.zones[id].lessons[li].q.map(mixq)};qshow()}
-function fstart(){const pool=[];['g6','g4'].filter(z=>Z(z).st).forEach(z=>D.zones[z].lessons.forEach(L=>L.q.forEach(x=>pool.push(x))));pool.sort(()=>Math.random()-.5);Q={fin:1,id:'c',i:0,ok:0,m:'',qs:pool.slice(0,5).map(mixq)};qshow()}
+function qstart(id,li){const qs=D.zones[id].lessons[li].q.map((x,i)=>[x,i]).sort(()=>Math.random()-.5).slice(0,5).map(e=>mixq(e[0],e[1]));Q={id,li,i:0,ok:0,m:'',need:Math.ceil(qs.length*.6),qs};qshow()}
+function fstart(){const pool=[];['g6','g4'].filter(z=>Z(z).st).forEach(z=>D.zones[z].lessons.forEach(L=>L.q.forEach(x=>pool.push(x))));pool.sort(()=>Math.random()-.5);Q={fin:1,id:'c',i:0,ok:0,m:'',qs:pool.slice(0,5).map(x=>mixq(x))};qshow()}
 function qans(j){const t=Q.qs[Q.i],good=j===t.a;let m=good?'答對了！':`答錯了，正確答案是「${t.o[t.a]}」。`;
-if(good){Q.ok++;if(!Q.fin){const z=Z(Q.id),key=Q.li+'-'+Q.i;if(!z.q.includes(key)){z.q.push(key);m+=' 星點 +3'}}}
+if(good){Q.ok++;if(!Q.fin){const z=Z(Q.id),key=Q.li+'-'+t.id;if(!z.q.includes(key)){z.q.push(key);m+=' 星點 +3'}}}
 Q.i++;if(Q.i<Q.qs.length){Q.m=m;sv();qshow();return}
 const ok=Q.ok;if(Q.fin){Q=null;if(ok>=4){S.fin=1;show('c',`最終挑戰答對 ${ok}／5 題，通過了！去領證書吧！`)}else show('c',`這次答對 ${ok}／5 題，要 4 題才通過，再挑戰一次！`);return}
-const z=Z(Q.id),id=Q.id,li=Q.li;Q=null;if(ok>=2){if(!z.p.includes(li)){z.p.push(li);m+=' 這課鑑定過關！'}if(z.p.length===6&&!z.st){z.st=1;m+=' 集滿全部鑑定，拿到島章，星點 +10！'}}else m+=' 再試一次，需要答對 2 題才過關。';
-show(id,`這次答對 ${ok}／3 題。${m}`)}
+const z=Z(Q.id),id=Q.id,li=Q.li,nd=Q.need,n=Q.qs.length;Q=null;if(ok>=nd){if(!z.p.includes(li)){z.p.push(li);m+=' 這課鑑定過關！'}if(z.p.length===6&&!z.st){z.st=1;m+=' 集滿全部鑑定，拿到島章，星點 +10！'}}else m+=` 再試一次，需要答對 ${nd} 題才過關。`;
+show(id,`這次答對 ${ok}／${n} 題。${m}`)}
 function cert(){$('#panel').innerHTML=`<button id="x">關閉</button><h2>🏆 證書</h2><p><label>名字：<input id="nm" maxlength="12" value="${esc(S.name||'')}"></label> <button id="mk">產生證書</button></p><div id="cert"></div>`}
 function mkcert(){const n=($('#nm').value||'小冒險家').trim();S.name=n;sv();const c=document.createElement('canvas');c.width=1200;c.height=850;const x=c.getContext('2d');
 x.fillStyle='#fff8e6';x.fillRect(0,0,1200,850);x.strokeStyle='#d9792f';x.lineWidth=14;x.strokeRect(30,30,1140,790);x.fillStyle='#2f3a5a';x.textAlign='center';
@@ -93,8 +93,8 @@ else if(q.qs){const[a,l]=q.qs.split(',');qstart(a,+l)}
 else if(q.a!==undefined&&Q)qans(+q.a)
 else if(q.p)openP(P.find(o=>o.id===q.p));
 else if(q.d){const[a,l]=q.d.split(',');draw(a,+l)}
-else if(q.b){const[a,i]=q.b.split(','),z=Z(a),s=D.zones[a].shop[+i];if(bal(a)<s[2])show(a,'星點不夠，再去開寶箱吧！');else{z.own.push(+i);props();show(a,`換到「${s[0]}」！`)}}
-else if(q.e){const[a,i]=q.e.split(','),z=Z(a),sh=D.zones[a].shop,n=+i;if(z.eq.includes(n))z.eq=z.eq.filter(j=>j!==n);else z.eq=z.eq.filter(j=>sh[j][1]!==sh[n][1]).concat(n);show(a,z.eq.includes(n)?`已穿上「${sh[n][0]}」`:`已脫下「${sh[n][0]}」`)}};
+else if(q.b){const[a,i]=q.b.split(','),z=Z(a),s=D.zones[a].shop[+i];if(bal(a)<s[2])show(a,'星點不夠，再去開寶箱吧！');else{z.own.push(+i);if(s[1]!=='小物')z.eq=z.eq.filter(j=>D.zones[a].shop[j][1]!==s[1]).concat(+i);props();wear();show(a,`換到「${s[0]}」！${s[1]==='小物'?'':'已經穿在'+D.zones[a].mn+'身上了。'}`)}}
+else if(q.e){const[a,i]=q.e.split(','),z=Z(a),sh=D.zones[a].shop,n=+i;if(z.eq.includes(n))z.eq=z.eq.filter(j=>j!==n);else z.eq=z.eq.filter(j=>sh[j][1]!==sh[n][1]).concat(n);wear();show(a,z.eq.includes(n)?`已穿上「${sh[n][0]}」`:`已脫下「${sh[n][0]}」`)}};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#panel').classList.remove('on')});
 $('#ls').onclick=list;$('#tr').onclick=tour;$('#wk').onclick=()=>{if(!R)return;wk=wk>=2?-1:wk+1;$('#panel').classList.remove('on');tw=null;
 if(wk<0){ctl.minDistance=5;ctl.maxDistance=90;ctl.rotateSpeed=1;$('#wk').textContent='漫遊：關';fly([0,0,0],[0,9*hk,18*hk]);return}
@@ -117,7 +117,7 @@ const mk=(parts,pos,ry)=>{const g=new T.Group();parts.forEach(q=>g.add(B(...q)))
 const ms=[mk([[sg,0xb5793a,0,.25,0,.35,.3,.45],[sg,0xb5793a,0,.62,.3,.27,.25,.25],[sg,0xf3e3c8,0,.55,.52,.12,.1,.1],[cg,0x8a5a2b,-.15,.92,.3,.08,.18,.08],[cg,0x8a5a2b,.15,.92,.3,.08,.18,.08],[sg,0xf3e3c8,0,.4,-.5,.1,.1,.1],[sg,0x111111,-.1,.68,.5,.03,.03,.03],[sg,0x111111,.1,.68,.5,.03,.03,.03]],[0,2,0],.4),
 mk([[sg,0x22304a,0,.45,0,.35,.5,.3],[sg,0xffffff,0,.42,.15,.26,.4,.2],[cg,0xff9a2a,0,.7,.36,.07,.14,.07],[sg,0xffffff,-.1,.78,.3,.05,.05,.05],[sg,0xffffff,.1,.78,.3,.05,.05,.05],[sg,0xff9a2a,-.12,0,.1,.12,.04,.15],[sg,0xff9a2a,.12,0,.1,.12,.04,.15]],[-8,3.1,-3],.5),
 mk([[sg,0x3f7fd0,0,0,0,.9,.35,.35],[sg,0xcfe6ff,0,-.1,.05,.8,.2,.3],[cg,0x3f7fd0,-1.05,0,0,.3,.5,.1],[sg,0xffffff,.2,.2,.3,.05,.05,.05],[sg,0xffffff,-.1,.25,.3,.05,.05,.05],[sg,0xffffff,.5,.15,.3,.05,.05,.05],[sg,0x111111,.75,.1,.3,.04,.04,.04]],[8,1.1,-1.2],.3)];
-P.slice(1).forEach((o,k)=>[[.55,.7,.45],[-.5,.72,.48]].forEach((n,j)=>{const l=Math.hypot(...n);mk([[cg,[0xe0a14e,0x8fd9a1,0xd98fb0,0xa18fd9][k*2+j],0,.25,0,.2,.5,.2],[sg,0xffd9b0,0,.62,0,.14,.14,.14]],[o.p[0]+n[0]/l*o.r,o.p[1]+n[1]/l*o.r,o.p[2]+n[2]/l*o.r],0)}));
+P.slice(1).forEach((o,k)=>[[.55,.7,.45],[-.5,.72,.48]].forEach((n,j)=>{const l=Math.hypot(...n);mk([[sg,[0xe0a14e,0x8fd9a1,0xd98fb0,0xa18fd9][k*2+j],0,.28,0,.24,.3,.22],[sg,0xffd9b0,0,.68,0,.18,.18,.18],[sg,0x333333,-.06,.7,.15,.025,.025,.025],[sg,0x333333,.06,.7,.15,.025,.025,.025]],[o.p[0]+n[0]/l*o.r,o.p[1]+n[1]/l*o.r,o.p[2]+n[2]/l*o.r],0)}));
 const sf=(o,n)=>{const l=Math.hypot(...n);return[o.p[0]+n[0]/l*o.r,o.p[1]+n[1]/l*o.r,o.p[2]+n[2]/l*o.r]};
 const A=(parts,pos,ry,k)=>{const g=mk(parts,pos,ry);g.scale.setScalar(k);ms.push(g)};
 A([[sg,0xd9b27a,0,.2,0,.3,.22,.4],[sg,0xd9b27a,0,.48,.3,.2,.18,.18],[sg,0x7a5230,-.16,.48,.3,.06,.16,.06],[sg,0x7a5230,.16,.48,.3,.06,.16,.06],[sg,0x111111,0,.5,.47,.04,.04,.04],[sg,0xd9b27a,0,.35,-.42,.06,.06,.14]],sf(P[0],[-.7,.6,.5]),.6,.8);
@@ -127,6 +127,15 @@ A([[sg,0xffe14d,0,.18,0,.2,.16,.25],[sg,0xffe14d,0,.4,.15,.12,.12,.12],[cg,0xff9
 A([[sg,0x2a4f8f,0,0,0,1.2,.5,.5],[sg,0xdfe9ff,0,-.2,.1,1,.25,.4],[cg,0x2a4f8f,-1.4,0,0,.4,.7,.12],[sg,0xffffff,.8,.15,.4,.05,.05,.05]],[-4,3.6,-1.5],.2,.9);
 const vel=new T.Vector3(.5,-.25,0),rm=m=>m.position.set(-50+Math.random()*40,15+Math.random()*15,-30+Math.random()*20);
 const mt=[...Array(6)].map(()=>{const m=new T.Mesh(new T.CapsuleGeometry(.06,2.2,6,10),new T.MeshBasicMaterial({color:0xfff3c4}));m.rotation.z=1.1;rm(m);m.visible=!mq.matches;sc.add(m);return m});
+const AN={g6:{h:[0,.98,.3],c:[0,.5,-.28],cs:[.3,.38,.06],b:[0,.3,-.3],bs:[.16,.2,.1],n:[0,.7,.15],nr:[Math.PI/2,0],ns:.22,t:[[0,.03,-.5],[0,.03,-.8],[0,.03,-1.1]]},g4:{h:[.62,.42,0],c:[-.1,.33,0],cs:[.5,.05,.3],b:[.1,.36,0],bs:[.2,.12,.14],n:[.45,0,0],nr:[0,Math.PI/2],ns:.32,t:[[-1.6,0,0],[-2,0,0],[-2.4,0,0]]}},eqg={};
+wear=()=>{for(const zid of['g6','g4']){const g=ms[zid==='g6'?1:2],a=AN[zid],z=Z(zid),sh=D.zones[zid].shop,g6=zid==='g6';(eqg[zid]||[]).forEach(m=>g.remove(m));const arr=eqg[zid]=[];
+const add=(geo,c,q,v,rx=0,ry=0)=>{const m=B(geo,c,q[0],q[1],q[2],v[0],v[1],v[2]);m.rotation.set(rx,ry,0);g.add(m);arr.push(m)};
+z.eq.forEach(i=>{const sl=sh[i][1],oi=sh.slice(0,i).filter(x=>x[1]===sl).length;
+if(sl==='帽子'){if(g6){add(sg,0x2b2b3a,a.h,[.28,.05,.28]);add(sg,0xffd35c,[a.h[0]+.2,a.h[1]-.06,a.h[2]],[.05,.05,.05])}else add(cg,0x7a4fd6,[a.h[0],a.h[1]+.22,a.h[2]],[.22,.5,.22])}
+else if(sl==='披風')add(sg,g6?0xbfe6ff:0xffc2e6,a.c,a.cs);
+else if(sl==='背包')add(sg,g6?0xc98a4a:0xe85d5d,a.b,a.bs);
+else if(sl==='足跡')a.t.forEach(q=>add(sg,0xfff2a0,q,[.09,.03,.09]));
+else if(sl==='造型')add(new T.TorusGeometry(1,.25,12,24),(g6?[0xd94b4b,0x6fd3ff]:[0xa070ff,0x5fd0c0])[oi],a.n,[a.ns,a.ns,a.ns],a.nr[0],a.nr[1])})}};wear();
 const pg=new T.Group();sc.add(pg);props=()=>{pg.clear();['g6','g4'].forEach(zid=>{const z=Z(zid),sh=D.zones[zid].shop,o=P.find(x=>x.id===zid);z.own.forEach(i=>{if(sh[i][1]!=='小物')return;const j=sh.slice(0,i).filter(x=>x[1]==='小物').length,a=1.2+j*.9;const m=new T.Mesh([cg,sg,new T.TorusGeometry(1,.35,8,16)][j],M(zid==='g6'?0xdff3ff:0xffe08a));m.position.set(o.p[0]+Math.cos(a)*o.r*.8,o.p[1]+o.r*.62,o.p[2]+Math.sin(a)*o.r*.8);m.scale.setScalar(.22);pg.add(m)})})};props();
 const a=new T.Vector3(...P[0].p);P.slice(1).forEach(o=>{const b=new T.Vector3(...o.p);{const d=b.clone().sub(a),br=new T.Mesh(new T.CapsuleGeometry(.1,d.length()-.2,8,16),M(0xcfe6ff));br.position.copy(a.clone().lerp(b,.5));br.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());sc.add(br)}
 const gt=new T.Mesh(new T.TorusGeometry(1,.16,24,64),M(0x9fe8f5));gt.position.copy(a.clone().lerp(b,.5));gt.lookAt(b);sc.add(gt);gates.push(gt)});
